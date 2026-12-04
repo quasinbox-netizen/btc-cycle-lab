@@ -1,6 +1,15 @@
 {
- "updated": "2026-12-04 13:58:57",
+ "updated": "2026-12-04 21:48:28",
  "observations": [
+  {
+   "timestamp": "2026-12-04 21:48:28",
+   "price": 48200.69,
+   "weight": 0.7871,
+   "flip_level": 102261.26,
+   "distance": 1.12157,
+   "state": "armed",
+   "note": "price 48,201 is past 102,261; the next settled close exits"
+  },
   {
    "timestamp": "2026-12-04 13:58:57",
    "price": 52154.67,
@@ -346,15 +355,6 @@
   {
    "timestamp": "2026-11-20 00:50:48",
    "price": 62046.0,
-   "weight": 0.7871,
-   "flip_level": null,
-   "distance": null,
-   "state": "holding",
-   "note": "no close can cross the averages tomorrow - the rule keeps its long target whatever the price does"
-  },
-  {
-   "timestamp": "2026-11-19 18:28:57",
-   "price": 63288.84,
    "weight": 0.7871,
    "flip_level": null,
    "distance": null,
