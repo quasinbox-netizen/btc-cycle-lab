@@ -120,11 +120,16 @@ HEIGHT_REPORTER = """<script>
     var last = 0, forced = false;
     window.setTimeout(function () { forced = true; }, 6000);
 
+    // The content's own height, not scrollHeight: inside a frame scrollHeight
+    // never falls below the frame, so a page that got shorter (the other
+    // language, a phone turned sideways) kept reporting the old, taller size
+    // and the host showed an empty band under it.
     function height() {
-      return Math.max(
-        document.documentElement ? document.documentElement.scrollHeight : 0,
-        document.body ? document.body.scrollHeight : 0
-      );
+      var body = document.body;
+      if (!body) { return 0; }
+      var bottom = body.getBoundingClientRect().bottom + (window.pageYOffset || 0);
+      var margin = parseFloat(window.getComputedStyle(body).marginBottom) || 0;
+      return Math.ceil(bottom + margin);
     }
     function settled() {
       if (forced) { return true; }

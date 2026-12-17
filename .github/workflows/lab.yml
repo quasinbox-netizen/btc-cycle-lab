@@ -7,9 +7,11 @@
 # the day's claims, rebuild the site, push. See scripts/cloud_run.py for why
 # "once a day" is checked on every tick rather than scheduled at 08:00.
 #
-# The site is served by GitHub Pages from docs/ on main, which is why the
-# repository is public. Public is not the same as advertised: the pages ask
-# not to be indexed, and the way in is the page on quasipi.tech. The Cloudflare
+# The site is docs/ on main, served by Vercel (project mycripto, at
+# https://mycripto.vercel.app/, see vercel.json) and framed by quasipi.tech/btc;
+# every push to main is a deploy. GitHub Pages still serves the same folder.
+# Public is not the same as advertised: the pages ask not to be indexed, and
+# the way in is the page on quasipi.tech. The Cloudflare
 # path (functions/, scripts/cloud_deploy.sh) is kept for the day a real
 # password is wanted; without its secrets the deploy step does nothing.
 #
