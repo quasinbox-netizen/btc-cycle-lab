@@ -1,0 +1,24 @@
+# STATUS — btc-cycle-lab
+
+Porty: 8511 (dashboard Streamlit, `run.py dashboard`), 8512 (podgląd `docs/`, konfiguracja `btc-site` w `GM/.claude/launch.json`)
+Etap: działa sam w chmurze — badanie zakończone (wynik negatywny), robot handluje na papierze, strona odświeża się codziennie
+
+## Jak to chodzi
+- GitHub Actions `lab.yml` co 15 min: tik robota → `docs/agent_feed.json`; raz dziennie po 08:00 (Warszawa): dane, roszczenia, przebudowa `docs/`, push.
+- Stan (baza, dziennik, rejestr) żyje zaszyfrowany (`STATE_KEY`) w cache Actions i na gałęzi `lab-state`. Lokalne `data/` jest stare — nie przebudowywać `docs/` lokalnie do pusha.
+- Strona: Vercel, projekt `mycripto` → https://mycripto.vercel.app/ (każdy push na `main` = deploy; `lab-state` wyłączona w `vercel.json`). Osadzona w ramce na https://quasipi.tech/btc (ukryta: `noindex`, poza menu; źródło w `GM/quasipi-sites`).
+- Ścieżka Cloudflare (`functions/`, `scripts/cloud_deploy.sh`) leży nieużywana — brak sekretów, krok w `lab.yml` nic nie robi.
+
+## Następny krok
+Wyłączyć GitHub Pages (Settings → Pages → Unpublish / Source: None) — zbędna kopia strony. Sprawdzić po dziennym przebudowaniu 2026-12-18 (po 08:00), że ramka na quasipi.tech/btc zmniejsza się po przełączeniu języka (poprawka 46a0a08). Potem nic pilnego — projekt w trybie utrzymania.
+
+## Ostatnia sesja
+2026-12-17 — poprawka wysokości ramki (mierzy treść, nie scrollHeight; sprawdzone w przeglądarce: 3000→1558, PL 1527); komentarz w `lab.yml` o hostingu Vercel. GitHub Pages wciąż włączone — czeka na wyłączenie (Settings → Pages).
+2026-10-02 — przeniesienie strony na Vercel (`mycripto`), domena mycripto.vercel.app, `lab-state` nie buduje się na Vercel.
+
+## Otwarte pytania do użytkownika
+- Czy odsłonić /btc na quasipi.tech (usunąć `noindex`, dodać do menu)?
+- Projekt Vercel `mycripto` trzyma 3 zmienne (`FRED_API_KEY`, `EXCHANGE_API_KEY`, `EXCHANGE_API_SECRET`) — statyczna strona ich nie używa; do usunięcia albo unieważnienia klucza giełdy.
+
+## Znane problemy
+- Brak `PLAN.md`, `docs/DECYZJE.md`, `scripts/weryfikuj.ps1` ze standardu GM — testy: `test.cmd` / `pytest`.
