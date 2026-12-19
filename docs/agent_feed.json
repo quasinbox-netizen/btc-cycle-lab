@@ -1,6 +1,24 @@
 {
- "updated": "2026-12-19 17:37:37",
+ "updated": "2026-12-19 23:33:00",
  "observations": [
+  {
+   "timestamp": "2026-12-19 23:33:00",
+   "price": 47117.96,
+   "weight": 0.0,
+   "flip_level": 659347.79,
+   "distance": 12.99356,
+   "state": "flat",
+   "note": "1299.4% from 659,348"
+  },
+  {
+   "timestamp": "2026-12-19 20:32:10",
+   "price": 47026.15,
+   "weight": 0.0,
+   "flip_level": 659347.79,
+   "distance": 13.02088,
+   "state": "flat",
+   "note": "1302.1% from 659,348"
+  },
   {
    "timestamp": "2026-12-19 17:37:37",
    "price": 46692.19,
@@ -342,24 +360,6 @@
    "distance": 1.31569,
    "state": "armed",
    "note": "price 44,160 is past 102,261; the next settled close exits"
-  },
-  {
-   "timestamp": "2026-12-04 21:48:28",
-   "price": 48200.69,
-   "weight": 0.7871,
-   "flip_level": 102261.26,
-   "distance": 1.12157,
-   "state": "armed",
-   "note": "price 48,201 is past 102,261; the next settled close exits"
-  },
-  {
-   "timestamp": "2026-12-04 13:58:57",
-   "price": 52154.67,
-   "weight": 0.7871,
-   "flip_level": 102261.26,
-   "distance": 0.96073,
-   "state": "armed",
-   "note": "price 52,155 is past 102,261; the next settled close exits"
   }
  ],
  "rule": "trend 50/200",
