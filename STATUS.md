@@ -10,9 +10,10 @@ Etap: działa sam w chmurze — badanie zakończone (wynik negatywny), robot han
 - Ścieżka Cloudflare (`functions/`, `scripts/cloud_deploy.sh`) leży nieużywana — brak sekretów, krok w `lab.yml` nic nie robi.
 
 ## Następny krok
-Wyłączyć GitHub Pages (Settings → Pages → Unpublish / Source: None) — zbędna kopia strony. Sprawdzić po dziennym przebudowaniu 2026-12-18 (po 08:00), że ramka na quasipi.tech/btc zmniejsza się po przełączeniu języka (poprawka 46a0a08). Potem nic pilnego — projekt w trybie utrzymania.
+Wyłączyć GitHub Pages (Settings → Pages → Unpublish / Source: None) — zbędna kopia strony. Usunąć 3 nieużywane zmienne z projektu Vercel `mycripto` i unieważnić klucz giełdy. Poza tym nic pilnego — projekt w trybie utrzymania.
 
 ## Ostatnia sesja
+2026-12-20 — sprawdzone na żywo: chmura działa (przebudowa i tik robota z 2026-12-20), strona ma dane z dziś; ramka na quasipi.tech/btc 900 → 1558 px (EN) → 1527 px (PL) — poprawka 46a0a08 potwierdzona.
 2026-12-17 — poprawka wysokości ramki (mierzy treść, nie scrollHeight; sprawdzone w przeglądarce: 3000→1558, PL 1527); komentarz w `lab.yml` o hostingu Vercel. GitHub Pages wciąż włączone — czeka na wyłączenie (Settings → Pages).
 2026-10-02 — przeniesienie strony na Vercel (`mycripto`), domena mycripto.vercel.app, `lab-state` nie buduje się na Vercel.
 
