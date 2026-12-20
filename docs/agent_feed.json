@@ -1,6 +1,24 @@
 {
- "updated": "2026-12-19 23:33:00",
+ "updated": "2026-12-20 08:38:57",
  "observations": [
+  {
+   "timestamp": "2026-12-20 08:38:57",
+   "price": 46615.38,
+   "weight": 0.0,
+   "flip_level": 696042.26,
+   "distance": 13.9316,
+   "state": "flat",
+   "note": "1393.2% from 696,042"
+  },
+  {
+   "timestamp": "2026-12-20 02:23:34",
+   "price": 46729.84,
+   "weight": 0.0,
+   "flip_level": 659347.79,
+   "distance": 13.10978,
+   "state": "flat",
+   "note": "1311.0% from 659,348"
+  },
   {
    "timestamp": "2026-12-19 23:33:00",
    "price": 47117.96,
@@ -342,29 +360,11 @@
    "distance": 2.46485,
    "state": "flat",
    "note": "246.5% from 149,851"
-  },
-  {
-   "timestamp": "2026-12-05 12:30:15",
-   "price": 42146.23,
-   "weight": 0.0,
-   "flip_level": 149850.72,
-   "distance": 2.5555,
-   "state": "flat",
-   "note": "255.5% from 149,851"
-  },
-  {
-   "timestamp": "2026-12-05 03:20:09",
-   "price": 44160.1,
-   "weight": 0.7871,
-   "flip_level": 102261.26,
-   "distance": 1.31569,
-   "state": "armed",
-   "note": "price 44,160 is past 102,261; the next settled close exits"
   }
  ],
  "rule": "trend 50/200",
  "weight": 0.0,
- "flipLevel": 659347.7899999992,
- "flipText": "flips to long if the next close is above $659,348",
- "asOf": "2026-12-19"
+ "flipLevel": 696042.26,
+ "flipText": "flips to long if the next close is above $696,042",
+ "asOf": "2026-12-20"
 }
