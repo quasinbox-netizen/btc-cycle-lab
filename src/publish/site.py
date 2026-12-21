@@ -174,6 +174,9 @@ class SiteInputs:
     range_days: int = 30
     ledger: pd.DataFrame | None = None
     paper: dict | None = None
+    # The challenger rule's forward record. Chosen on past data, so it is
+    # published as a trial with its start date attached, never as a result.
+    challenger: dict | None = None
     # Saved results, read rather than recomputed: the site must not be able to
     # publish a number the terminal never printed.
     saved: dict = None
@@ -839,6 +842,7 @@ def build(destination: Path, dashboard_dir: Path, inputs: SiteInputs) -> list:
                 "does. Costs are charged on every change.",
             )
             + "</section>"
+            + _challenger_section(inputs)
             + provenance_html((inputs.saved or {}).get("sizing_today", pd.DataFrame()),
                               (inputs.saved or {}).get("sizing_comparison", pd.DataFrame()))
             + _band_sweep_section(inputs)
@@ -1017,6 +1021,68 @@ def _trend_now(inputs: SiteInputs) -> str:
         + "</section>"
         + TREND_ASSETS
     )
+
+
+def _challenger_section(inputs: SiteInputs) -> str:
+    """The challenger rule's live trial - a record, deliberately not a claim.
+
+    Everything here is written so that a reader who stops after two sentences
+    still knows the number has no history behind it. The start date appears
+    before the money does, and a trial too young to read says so in its own
+    headline rather than in a footnote.
+    """
+    data = inputs.challenger
+    if not data:
+        return ""
+
+    days = int(data.get("days", 0))
+    facts = [
+        ("Started", data.get("start", "")),
+        ("Days so far", f"{days:,}"),
+    ]
+    if days:
+        facts += [
+            ("The challenger has", f"${data.get('equity', 0):,.0f}"),
+            ("Simply holding would have", f"${data.get('holding', 0):,.0f}"),
+        ]
+    facts_html = (
+        "<dl class='terms'>"
+        + "".join(
+            f"<div class='term'><dt>{label}</dt><dd>{value}</dd></div>"
+            for label, value in facts
+        )
+        + "</dl>"
+    )
+
+    body = (
+        "<section><h2>A second rule, on trial</h2>"
+        + lede(
+            "A search through six families of timing rules turned up one that "
+            "looked better than the crossover the agent follows. It is being "
+            "run forward here, in public, <b>from the day it was picked</b> - "
+            "because a rule chosen by studying the past can always be made to "
+            "look good on that past."
+        )
+        + plain(
+            "Think of it as a bet placed in front of witnesses. The old robot "
+            "keeps running and keeps the project's official answer. This one "
+            "starts from zero history and has to earn its record a day at a "
+            "time. If it was only ever the shape of one crash, the days ahead "
+            "will say so."
+        )
+        + facts_html
+        + f"<p class='plain'><b>Where it stands.</b> {data.get('headline', '')}</p>"
+        + method(
+            "Why its backtest is not shown",
+            data.get("provenance", "")
+            + " The two portfolios differ in direction and in nothing else: "
+            "same costs, same one-day execution lag, same volatility-based "
+            "position sizing. A difference between them therefore cannot be "
+            "put down to one being sized better than the other.",
+        )
+        + "</section>"
+    )
+    return body
 
 
 def _agent_trend(inputs: SiteInputs) -> str:

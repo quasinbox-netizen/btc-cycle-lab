@@ -69,6 +69,8 @@ from features.halving import CONFIRMED_HALVINGS  # noqa: E402
 from backtest.rank_history import movement as rank_movement  # noqa: E402
 from backtest.search import search as rule_search  # noqa: E402
 from backtest.search import table as search_table  # noqa: E402
+from backtest.trial import payload as trial_payload  # noqa: E402
+from backtest.trial import run_trial  # noqa: E402
 from backtest.rank_history import record as record_rank  # noqa: E402
 from backtest.sweep import band_sweep, target_sweep  # noqa: E402
 from backtest.sizing import (  # noqa: E402
@@ -825,10 +827,25 @@ def cmd_publish(args) -> int:
         }
         print(f"  paper portfolio: {run.summary()}")
 
+    # The challenger, on trial since a fixed date. Same sizing, same costs,
+    # different direction - and no history before the trial started.
+    challenger = None
+    if volatility_path.exists():
+        volatility = pd.read_csv(volatility_path, index_col=0, parse_dates=True).iloc[:, 0]
+        size = apply_rebalance_band(
+            volatility_target_position(volatility, target_annual_volatility=0.60), 0.30
+        )
+        trial = run_trial(
+            data.features["close"], size,
+            cost_rate=BacktestConfig.from_config(config).cost_rate,
+        )
+        challenger = trial_payload(trial)
+        print(f"  challenger on trial: {trial.headline()}")
+
     inputs = SiteInputs(
         outlook=outlook, signals=signals, evidence=evidence, study=study,
         scan=scan, curve_summary=curve_summary, control_note=control_note,
-        saved=saved, paper=paper,
+        saved=saved, paper=paper, challenger=challenger,
         range_forecast=forecast if not forecast.empty else None,
         range_calibration=calibration if not calibration.empty else None,
         range_days=args.days,
