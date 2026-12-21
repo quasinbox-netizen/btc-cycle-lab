@@ -13,6 +13,7 @@ Etap: działa sam w chmurze — badanie zakończone (wynik negatywny), robot han
 Wyłączyć GitHub Pages (Settings → Pages → Unpublish / Source: None) — zbędna kopia strony. Poza tym nic pilnego — projekt w trybie utrzymania.
 
 ## Ostatnia sesja
+2026-12-21 - XRP/XLM/HBAR dolozone jako monety bez halvingu (`run.py coins`): regula 50/200 przegrywa na nich tak samo jak na BTC (-78/-73/-56%), wiec wynik negatywny sie przenosi. Potem uczciwe poszukiwanie reguly (`run.py search`): wybor na starszych 65% historii, ocena raz na zapieczetowanej reszcie. Zwyciezca - cena powyzej sredniej z 50 dni - pobil trzymanie o +75% przy p=0,025. NIE jest to jeszcze wynik: okno testowe zawiera krach -64%, a reguly nie sprawdzono w przod. Testy 453 -> 475, wszystkie zielone.
 2026-12-20 (2) — usunięte z projektu Vercel `mycripto` trzy nieużywane zmienne (FRED + 2 klucze giełdy); strona nadal 200, dane z 2026-12-20. Vercel nic nie buduje (`buildCommand: ""`), więc kluczy nie czytał.
 2026-12-20 — sprawdzone na żywo: chmura działa (przebudowa i tik robota z 2026-12-20), strona ma dane z dziś; ramka na quasipi.tech/btc 900 → 1558 px (EN) → 1527 px (PL) — poprawka 46a0a08 potwierdzona.
 2026-12-17 — poprawka wysokości ramki (mierzy treść, nie scrollHeight; sprawdzone w przeglądarce: 3000→1558, PL 1527); komentarz w `lab.yml` o hostingu Vercel. GitHub Pages wciąż włączone — czeka na wyłączenie (Settings → Pages).
