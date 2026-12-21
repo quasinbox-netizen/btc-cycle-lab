@@ -44,6 +44,7 @@ from ingest.macro import (  # noqa: E402
     store_macro,
 )
 from ingest.prices import (  # noqa: E402
+    COIN_START,
     SOURCE_START,
     fetch_prices,
     load_stitched,
@@ -77,6 +78,11 @@ from backtest.sizing import (  # noqa: E402
     volatility_target_position,
 )
 from analysis.evidence import build as build_evidence  # noqa: E402
+from analysis.other_coins import (  # noqa: E402
+    score_all,
+    summary as coins_summary,
+    table as coins_table,
+)
 from analysis.outlook import base_rates  # noqa: E402
 from ingest.http import FetchError  # noqa: E402
 from publish.deploy import commit_and_push  # noqa: E402
@@ -1319,6 +1325,53 @@ def cmd_speccurve(args) -> int:
     return 0
 
 
+def cmd_coins(args) -> int:
+    """Run the timing rule on coins with no halving - does the failure travel?"""
+    config = load_config()
+    settings = BacktestConfig.from_config(config)
+
+    wanted = args.symbols or ["BTCUSD", *COIN_START]
+    closes: dict[str, pd.Series] = {}
+    for symbol in wanted:
+        start = COIN_START.get(symbol, SOURCE_START["binance"])
+        # Bitcoin is cut to the youngest coin's start by default, so the
+        # comparison is over one shared stretch of market rather than four
+        # different decades.
+        if symbol == "BTCUSD" and not args.full_btc:
+            start = min(COIN_START.values())
+        try:
+            frame = fetch_prices("binance", symbol, start)
+        except (FetchError, KeyError) as error:
+            print(f"{symbol}: could not fetch ({error})")
+            continue
+        if frame.empty:
+            print(f"{symbol}: no data")
+            continue
+        closes[symbol] = frame.set_index("date")["close"]
+        print(f"{symbol}: {len(frame)} days from {frame['date'].min().date()}")
+
+        if args.store:
+            with connect(config.db_path) as conn:
+                store_prices(conn, frame, symbol, "binance")
+
+    if not closes:
+        print("nothing to score")
+        return 1
+
+    results = score_all(
+        closes, config=settings, n_permutations=args.permutations
+    )
+    print()
+    print(coins_table(results).to_string(index=False))
+    print()
+    print(coins_summary(results))
+    print(
+        "\nDirection only: the rule runs at full weight, without the volatility\n"
+        "sizing the published portfolio uses. Research, not advice."
+    )
+    return 0
+
+
 def cmd_control(args) -> int:
     """Placebo test: does the control group react to halvings the way BTC does?"""
     config = load_config()
@@ -1593,6 +1646,28 @@ def build_parser() -> argparse.ArgumentParser:
         "walkforward", help="walk-forward validation across many test windows"
     )
     walkforward.set_defaults(func=cmd_walkforward)
+
+    coins = subparsers.add_parser(
+        "coins",
+        help="the timing rule on coins with no halving - does the failure repeat?",
+    )
+    coins.add_argument(
+        "symbols", nargs="*", default=None,
+        help="which symbols to score (default: BTCUSD plus the three without a halving)",
+    )
+    coins.add_argument(
+        "--permutations", type=int, default=2000,
+        help="random timings each rule is compared against",
+    )
+    coins.add_argument(
+        "--full-btc", action="store_true",
+        help="score Bitcoin over its whole Binance history instead of the shared window",
+    )
+    coins.add_argument(
+        "--store", action="store_true",
+        help="also save the fetched bars into the database",
+    )
+    coins.set_defaults(func=cmd_coins)
 
     control = subparsers.add_parser(
         "control", help="control group: does the NASDAQ react to halvings the same way"

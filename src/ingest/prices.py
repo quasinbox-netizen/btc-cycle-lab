@@ -1,4 +1,4 @@
-"""Fetching daily OHLCV bars for BTC/USD.
+"""Fetching daily OHLCV bars for BTC/USD, and for three coins without a halving.
 
 Four independent sources, none requiring an API key:
 
@@ -36,9 +36,25 @@ from storage import log_ingest, upsert_prices
 
 OHLCV_COLUMNS = ["date", "open", "high", "low", "close", "volume"]
 
-BINANCE_SYMBOLS = {"BTCUSD": "BTCUSDT"}
+# Besides Bitcoin: three coins with no halving at all, kept here so the timing
+# rule can be tried somewhere it was not designed. See analysis/other_coins.py.
+# They are out-of-sample assets, not part of the halving study, and nothing in
+# the cycle work reads them.
+OTHER_COINS = ("XRPUSD", "XLMUSD", "HBARUSD")
+
+BINANCE_SYMBOLS = {
+    "BTCUSD": "BTCUSDT",
+    "XRPUSD": "XRPUSDT",
+    "XLMUSD": "XLMUSDT",
+    "HBARUSD": "HBARUSDT",
+}
 BITSTAMP_PAIRS = {"BTCUSD": "btcusd"}
-COINBASE_PRODUCTS = {"BTCUSD": "BTC-USD"}
+COINBASE_PRODUCTS = {
+    "BTCUSD": "BTC-USD",
+    "XRPUSD": "XRP-USD",
+    "XLMUSD": "XLM-USD",
+    "HBARUSD": "HBAR-USD",
+}
 YAHOO_TICKERS = {
     "BTCUSD": "BTC-USD",
     # Control group. A halving is a Bitcoin-only event, so whatever the NASDAQ
@@ -46,6 +62,15 @@ YAHOO_TICKERS = {
     "NASDAQ": "^IXIC",
     "SP500": "^GSPC",
     "GOLD": "GC=F",
+}
+
+# First day each coin trades on Binance. All three listed well after 2017, so
+# there is no stitching to do for them: one source covers their whole life, and
+# Coinbase is the second opinion.
+COIN_START = {
+    "XRPUSD": "2018-05-04",
+    "XLMUSD": "2018-05-31",
+    "HBARUSD": "2019-09-29",
 }
 
 # First day with data in each source - used when stitching and in the CLI.

@@ -47,6 +47,12 @@ SKIPPED_DIRECTORIES = {".git", ".venv", "__pycache__", ".pytest_tmp", ".pytest-t
 # This file necessarily contains the words it hunts for.
 SELF = "test_language.py"
 
+# STATUS.md is the owner's own working note, written in Polish on purpose: it
+# is the one file in this repository addressed to the person running the lab
+# rather than to a reader of the published research. It is excluded by name,
+# not by pattern, so adding a second Polish file stays a deliberate act.
+OWNER_NOTES = {"STATUS.md"}
+
 # Non-English text is sometimes the point. test_phase1_ingest.py feeds Polish
 # and German into the ingest path on purpose, to prove descriptions survive the
 # round trip through SQLite and a cp1252 Windows console. Marking such a line
@@ -63,7 +69,7 @@ def scanned_files():
             continue
         if any(part in SKIPPED_DIRECTORIES for part in path.parts):
             continue
-        if path.name == SELF:
+        if path.name == SELF or path.name in OWNER_NOTES:
             continue
         yield path
 
