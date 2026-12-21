@@ -67,6 +67,8 @@ from agent.live import feed as agent_feed  # noqa: E402
 from backtest.paper import run_paper, state, target_weights  # noqa: E402
 from features.halving import CONFIRMED_HALVINGS  # noqa: E402
 from backtest.rank_history import movement as rank_movement  # noqa: E402
+from backtest.search import search as rule_search  # noqa: E402
+from backtest.search import table as search_table  # noqa: E402
 from backtest.rank_history import record as record_rank  # noqa: E402
 from backtest.sweep import band_sweep, target_sweep  # noqa: E402
 from backtest.sizing import (  # noqa: E402
@@ -1325,6 +1327,51 @@ def cmd_speccurve(args) -> int:
     return 0
 
 
+def cmd_search(args) -> int:
+    """Hunt for a rule that works, choosing on old data and judging on new."""
+    config = load_config()
+    settings = BacktestConfig.from_config(config)
+
+    symbol = args.symbol
+    start = COIN_START.get(symbol, SOURCE_START["binance"])
+    try:
+        frame = fetch_prices("binance", symbol, start)
+    except (FetchError, KeyError) as error:
+        print(f"{symbol}: could not fetch ({error})")
+        return 1
+    close = frame.set_index("date")["close"]
+
+    try:
+        result = rule_search(
+            close, config=settings,
+            train_fraction=args.train_fraction,
+            n_permutations=args.permutations,
+        )
+    except ValueError as error:
+        print(error)
+        return 1
+
+    print(
+        f"--- {symbol}: {len(close)} days, split at {result.split_date.date()} ---"
+    )
+    print(f"{result.n_candidates} candidates were scored on the older half.")
+    print()
+    print(search_table(result).to_string(index=False))
+    print()
+    print(f"chosen: {result.winner.label}")
+    print(f"advantage that did not survive the holdout: {result.gap:+.0%}")
+    print()
+    print(result.verdict())
+    if args.runners_up and result.runners_up:
+        print("\nnext best on the older half (not judged):")
+        for score in result.runners_up:
+            print(
+                f"  {score.label:42s} {score.versus_holding:+6.0%} vs holding, "
+                f"sharpe {score.sharpe:.2f}"
+            )
+    return 0
+
+
 def cmd_coins(args) -> int:
     """Run the timing rule on coins with no halving - does the failure travel?"""
     config = load_config()
@@ -1646,6 +1693,22 @@ def build_parser() -> argparse.ArgumentParser:
         "walkforward", help="walk-forward validation across many test windows"
     )
     walkforward.set_defaults(func=cmd_walkforward)
+
+    search_parser = subparsers.add_parser(
+        "search",
+        help="hunt for a rule: chosen on the older half, judged once on the newer",
+    )
+    search_parser.add_argument("--symbol", default="BTCUSD")
+    search_parser.add_argument(
+        "--train-fraction", type=float, default=0.65,
+        help="share of history allowed to choose the winner",
+    )
+    search_parser.add_argument("--permutations", type=int, default=2000)
+    search_parser.add_argument(
+        "--runners-up", action="store_true",
+        help="also list what came next on the older half",
+    )
+    search_parser.set_defaults(func=cmd_search)
 
     coins = subparsers.add_parser(
         "coins",
