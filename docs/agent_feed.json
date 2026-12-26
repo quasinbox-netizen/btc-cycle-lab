@@ -1,6 +1,15 @@
 {
- "updated": "2026-12-26 01:15:09",
+ "updated": "2026-12-26 07:24:30",
  "observations": [
+  {
+   "timestamp": "2026-12-26 07:24:30",
+   "price": 49046.39,
+   "weight": 0.0,
+   "flip_level": 900843.2,
+   "distance": 17.36717,
+   "state": "flat",
+   "note": "1736.7% from 900,843"
+  },
   {
    "timestamp": "2026-12-26 01:15:09",
    "price": 49869.39,
@@ -351,20 +360,11 @@
    "distance": 11.7651,
    "state": "flat",
    "note": "1176.5% from 588,648"
-  },
-  {
-   "timestamp": "2026-12-17 13:41:55",
-   "price": 45516.16,
-   "weight": 0.0,
-   "flip_level": 588648.34,
-   "distance": 11.93273,
-   "state": "flat",
-   "note": "1193.3% from 588,648"
   }
  ],
  "rule": "trend 50/200",
  "weight": 0.0,
- "flipLevel": 869246.44,
- "flipText": "flips to long if the next close is above $869,246",
- "asOf": "2026-12-25"
+ "flipLevel": 900843.2033333326,
+ "flipText": "flips to long if the next close is above $900,843",
+ "asOf": "2026-12-26"
 }
